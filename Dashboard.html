@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard - Monitor de Estados</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+      min-height: 100vh;
+      color: #333;
+      overflow-x: hidden;
+    }
+
+    .dashboard-header {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(15px);
+      padding: 2rem 0;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 2rem;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 2.5rem;
+      color: #2d3748;
+      margin-bottom: 0.5rem;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #718096;
+      font-size: 1.1rem;
+      margin-bottom: 1rem;
+    }
+
+    .status-indicator {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .status-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    .status-dot.online {
+      background: #48bb78;
+      box-shadow: 0 0 10px rgba(72, 187, 120, 0.5);
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .last-update {
+      text-align: center;
+      color: #4a5568;
+      font-size: 0.9rem;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+      margin: 2rem 0;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(15px);
+      border-radius: 20px;
+      padding: 2rem;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--accent-color), var(--accent-color-light));
+    }
+
+    .card.activo {
+      --accent-color: #48bb78;
+      --accent-color-light: #68d391;
+    }
+
+    .card.inactivo {
+      --accent-color: #ed8936;
+      --accent-color-light: #f6ad55;
+    }
+
+    .card.cerrado {
+      --accent-color: #e53e3e;
+      --accent-color-light: #fc8181;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+    }
+
+    .card-title {
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: #2d3748;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .card-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+    }
+
+    .card-icon.activo {
+      background: #48bb78;
+    }
+
+    .card-icon.inactivo {
+      background: #ed8936;
+    }
+
+    .card-icon.cerrado {
+      background: #e53e3e;
+    }
+
+    .card-count {
+      font-size: 3rem;
+      font-weight: 700;
+      color: var(--accent-color);
+      text-align: center;
+      margin: 1rem 0;
+    }
+
+    .card-percentage {
+      text-align: center;
+      color: #718096;
+      font-size: 1.1rem;
+      margin-bottom: 1rem;
+    }
+
+    .card-trend {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      font-size: 0.9rem;
+    }
+
+    .trend-up {
+      color: #48bb78;
+    }
+
+    .trend-down {
+      color: #e53e3e;
+    }
+
+    .chart-container {
+      grid-column: 1 / -1;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(15px);
+      border-radius: 20px;
+      padding: 2rem;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    }
+
+    .chart-title {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: #2d3748;
+      margin-bottom: 2rem;
+      text-align: center;
+    }
+
+    .timeline-container {
+      position: relative;
+      max-height: 400px;
+      overflow-y: auto;
+      padding-right: 1rem;
+    }
+
+    .timeline-item {
+      display: flex;
+      align-items: center;
+      padding: 1rem;
+      margin-bottom: 0.5rem;
+      background: #f7fafc;
+      border-radius: 12px;
+      border-left: 4px solid var(--item-color);
+      transition: all 0.3s ease;
+    }
+
+    .timeline-item:hover {
+      background: #edf2f7;
+      transform: translateX(5px);
+    }
+
+    .timeline-item.activo {
+      --item-color: #48bb78;
+    }
+
+    .timeline-item.inactivo {
+      --item-color: #ed8936;
+    }
+
+    .timeline-item.cerrado {
+      --item-color: #e53e3e;
+    }
+
+    .timeline-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--item-color);
+      margin-right: 1rem;
+      flex-shrink: 0;
+    }
+
+    .timeline-content {
+      flex: 1;
+    }
+
+    .timeline-status {
+      font-weight: 600;
+      color: #2d3748;
+      margin-bottom: 0.25rem;
+    }
+
+    .timeline-time {
+      font-size: 0.9rem;
+      color: #718096;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-top: 2rem;
+    }
+
+    .stat-item {
+      background: #f7fafc;
+      border-radius: 12px;
+      padding: 1.5rem;
+      text-align: center;
+      border: 2px solid transparent;
+      transition: all 0.3s ease;
+    }
+
+    .stat-item:hover {
+      border-color: #667eea;
+      background: #edf2f7;
+    }
+
+    .stat-label {
+      font-size: 0.9rem;
+      color: #718096;
+      margin-bottom: 0.5rem;
+    }
+
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #2d3748;
+    }
+
+    .loading {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 2rem;
+    }
+
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid #e2e8f0;
+      border-top: 4px solid #667eea;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    @media (max-width: 768px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+      }
+      
+      .container {
+        padding: 0 1rem;
+      }
+      
+      h1 {
+        font-size: 2rem;
+      }
+      
+      .card-count {
+        font-size: 2.5rem;
+      }
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #f1f1f1;
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="dashboard-header">
+    <div class="container">
+      <h1>Dashboard de Estados</h1>
+      <p class="subtitle">Monitor en Tiempo Real</p>
+      <div class="status-indicator">
+        <div class="status-dot online"></div>
+        <span>Conectado</span>
+      </div>
+      <div class="last-update" id="lastUpdate">
+        Última actualización: Cargando...
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div id="loadingIndicator" class="loading">
+      <div class="spinner"></div>
+    </div>
+
+    <div id="dashboardContent" style="display: none;">
+      <div class="dashboard-grid">
+        <div class="card activo">
+          <div class="card-header">
+            <div class="card-title">
+              <div class="card-icon activo"></div>
+              ACTIVO
+            </div>
+          </div>
+          <div class="card-count" id="activoCount">0</div>
+          <div class="card-percentage" id="activoPercentage">0%</div>
+          <div class="card-trend" id="activoTrend">
+            <span>Últimas 24h</span>
+          </div>
+        </div>
+
+        <div class="card inactivo">
+          <div class="card-header">
+            <div class="card-title">
+              <div class="card-icon inactivo"></div>
+              INACTIVO
+            </div>
+          </div>
+          <div class="card-count" id="inactivoCount">0</div>
+          <div class="card-percentage" id="inactivoPercentage">0%</div>
+          <div class="card-trend" id="inactivoTrend">
+            <span>Últimas 24h</span>
+          </div>
+        </div>
+
+        <div class="card cerrado">
+          <div class="card-header">
+            <div class="card-title">
+              <div class="card-icon cerrado"></div>
+              CERRADO
+            </div>
+          </div>
+          <div class="card-count" id="cerradoCount">0</div>
+          <div class="card-percentage" id="cerradoPercentage">0%</div>
+          <div class="card-trend" id="cerradoTrend">
+            <span>Últimas 24h</span>
+          </div>
+        </div>
+
+        <div class="chart-container">
+          <h3 class="chart-title">Línea de Tiempo - Últimos Eventos</h3>
+          <div class="timeline-container" id="timelineContainer">
+            <!-- Timeline items will be inserted here -->
+          </div>
+          
+          <div class="stats-grid">
+            <div class="stat-item">
+              <div class="stat-label">Total de Registros</div>
+              <div class="stat-value" id="totalRecords">0</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-label">Estado Actual</div>
+              <div class="stat-value" id="currentStatus">---</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-label">Tiempo Activo Hoy</div>
+              <div class="stat-value" id="activeTime">0h</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-label">Cambios de Estado</div>
+              <div class="stat-value" id="stateChanges">0</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SHEET_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRDX_0rvv-c8lnDYQti-at1N9Y4kPNfo9bujne4B_VlTjM-F1780xSRy5VCxS-qo_AC7wF9vrRslfOB/pubhtml';
+    let currentData = [];
+    let updateInterval;
+
+    // Función para obtener datos del Google Sheet
+    async function fetchSheetData() {
+      try {
+        const response = await fetch(SHEET_URL);
+        const html = await response.text();
+        
+        // Parse HTML para extraer datos
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(html, 'text/html');
+        const table = doc.querySelector('table');
+        
+        if (!table) {
+          throw new Error('No se encontró la tabla de datos');
+        }
+
+        const rows = Array.from(table.querySelectorAll('tr')).slice(1); // Skip header
+        const data = [];
+
+        rows.forEach(row => {
+          const cells = row.querySelectorAll('td');
+          if (cells.length >= 2) {
+            const timestamp = cells[0]?.textContent?.trim();
+            const status = cells[1]?.textContent?.trim();
+            
+            if (timestamp && status && (status === 'ACTIVO' || status === 'INACTIVO' || status === 'CERRADO')) {
+              data.push({
+                timestamp: new Date(timestamp),
+                status: status,
+                originalTimestamp: timestamp
+              });
+            }
+          }
+        });
+
+        return data.sort((a, b) => b.timestamp - a.timestamp); // Más recientes primero
+      } catch (error) {
+        console.error('Error fetching data:', error);
+        return [];
+      }
+    }
+
+    // Función para actualizar el dashboard
+    function updateDashboard(data) {
+      if (!data || data.length === 0) return;
+
+      // Contar estados
+      const counts = {
+        ACTIVO: data.filter(item => item.status === 'ACTIVO').length,
+        INACTIVO: data.filter(item => item.status === 'INACTIVO').length,
+        CERRADO: data.filter(item => item.status === 'CERRADO').length
+      };
+
+      const total = counts.ACTIVO + counts.INACTIVO + counts.CERRADO;
+
+      // Actualizar contadores
+      document.getElementById('activoCount').textContent = counts.ACTIVO;
+      document.getElementById('inactivoCount').textContent = counts.INACTIVO;
+      document.getElementById('cerradoCount').textContent = counts.CERRADO;
+
+      // Actualizar porcentajes
+      document.getElementById('activoPercentage').textContent = `${((counts.ACTIVO / total) * 100).toFixed(1)}%`;
+      document.getElementById('inactivoPercentage').textContent = `${((counts.INACTIVO / total) * 100).toFixed(1)}%`;
+      document.getElementById('cerradoPercentage').textContent = `${((counts.CERRADO / total) * 100).toFixed(1)}%`;
+
+      // Actualizar estadísticas
+      document.getElementById('totalRecords').textContent = total;
+      document.getElementById('currentStatus').textContent = data[0]?.status || '---';
+      
+      // Calcular cambios de estado
+      let stateChanges = 0;
+      for (let i = 1; i < data.length; i++) {
+        if (data[i].status !== data[i-1].status) {
+          stateChanges++;
+        }
+      }
+      document.getElementById('stateChanges').textContent = stateChanges;
+
+      // Actualizar timeline (últimos 20 eventos)
+      updateTimeline(data.slice(0, 20));
+
+      // Actualizar tiempo de última actualización
+      document.getElementById('lastUpdate').textContent = 
+        `Última actualización: ${new Date().toLocaleString('es-ES')}`;
+    }
+
+    // Función para actualizar la línea de tiempo
+    function updateTimeline(data) {
+      const container = document.getElementById('timelineContainer');
+      container.innerHTML = '';
+
+      data.forEach(item => {
+        const timelineItem = document.createElement('div');
+        timelineItem.className = `timeline-item ${item.status.toLowerCase()}`;
+        
+        timelineItem.innerHTML = `
+          <div class="timeline-dot"></div>
+          <div class="timeline-content">
+            <div class="timeline-status">${item.status}</div>
+            <div class="timeline-time">${item.timestamp.toLocaleString('es-ES')}</div>
+          </div>
+        `;
+        
+        container.appendChild(timelineItem);
+      });
+    }
+
+    // Función para calcular tiempo activo
+    function calculateActiveTime(data) {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      
+      const todayData = data.filter(item => item.timestamp >= today);
+      
+      let activeMinutes = 0;
+      let lastStatus = null;
+      let lastTime = null;
+
+      todayData.reverse().forEach(item => {
+        if (lastStatus === 'ACTIVO' && lastTime) {
+          activeMinutes += (item.timestamp - lastTime) / (1000 * 60);
+        }
+        lastStatus = item.status;
+        lastTime = item.timestamp;
+      });
+
+      const hours = Math.floor(activeMinutes / 60);
+      document.getElementById('activeTime').textContent = `${hours}h`;
+    }
+
+    // Función principal de actualización
+    async function updateData() {
+      try {
+        const data = await fetchSheetData();
+        
+        if (data.length > 0) {
+          currentData = data;
+          updateDashboard(data);
+          calculateActiveTime(data);
+          
+          // Mostrar contenido y ocultar loading
+          document.getElementById('loadingIndicator').style.display = 'none';
+          document.getElementById('dashboardContent').style.display = 'block';
+        }
+      } catch (error) {
+        console.error('Error updating data:', error);
+      }
+    }
+
+    // Inicialización
+    document.addEventListener('DOMContentLoaded', async () => {
+      // Cargar datos iniciales
+      await updateData();
+      
+      // Configurar actualización automática cada 30 segundos
+      updateInterval = setInterval(updateData, 30000);
+    });
+
+    // Limpiar interval cuando se cierre la página
+    window.addEventListener('beforeunload', () => {
+      if (updateInterval) {
+        clearInterval(updateInterval);
+      }
+    });
+
+    // Actualizar cuando la página vuelva a estar visible
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) {
+        updateData();
+      }
+    });
+  </script>
+</body>
+</html>

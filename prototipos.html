@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prototipos - Proyecto</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 50px;
+            padding: 40px 0;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        h1 {
+            font-size: 2.5em;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            color: #7f8c8d;
+            font-weight: 300;
+        }
+
+        .prototype-section {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 40px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .section-title {
+            font-size: 1.8em;
+            color: #34495e;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #3498db;
+            display: inline-block;
+        }
+
+        .images-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .image-container {
+            position: relative;
+            overflow: hidden;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .image-container:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .image-container img {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .image-container:hover img {
+            transform: scale(1.05);
+        }
+
+        .image-caption {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(0, 0, 0, 0.8));
+            color: white;
+            padding: 20px;
+            font-size: 0.9em;
+            font-weight: 500;
+        }
+
+        .description {
+            font-size: 1.1em;
+            line-height: 1.8;
+            color: #555;
+            margin-bottom: 20px;
+        }
+
+        .specs {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #3498db;
+        }
+
+        .specs h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+
+        .specs ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .specs li {
+            padding: 8px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .specs li:last-child {
+            border-bottom: none;
+        }
+
+        .specs li:before {
+            content: "▸";
+            color: #3498db;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            color: #7f8c8d;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+            
+            .prototype-section {
+                padding: 25px;
+            }
+            
+            .images-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Prototipos del Proyecto</h1>
+            <div class="subtitle">Desarrollo y Documentación Técnica</div>
+        </header>
+
+        <div class="prototype-section">
+            <h2 class="section-title">Prototipo Principal</h2>
+            
+            <div class="images-grid">
+                <div class="image-container">
+                    <img src="prototipo1.jpeg" alt="Vista frontal del prototipo">
+                    <div class="image-caption">Vista frontal - Diseño compacto con dome superior</div>
+                </div>
+                
+                <div class="image-container">
+                    <img src="prototipo2.jpeg" alt="Vista interna del prototipo">
+                    <div class="image-caption">Vista interna - Conexiones y cableado</div>
+                </div>
+                
+                <div class="image-container">
+                    <img src="prototipo3.jpeg" alt="Vista lateral del prototipo">
+                    <div class="image-caption">Vista lateral - Estructura y acabados</div>
+                </div>
+            </div>
+
+            <div class="description">
+                <p>Este prototipo representa una solución innovadora que combina funcionalidad y diseño elegante. La estructura metálica plateada proporciona durabilidad y resistencia, mientras que el dome superior transparente permite la visualización del funcionamiento interno.</p>
+                
+                <p>El diseño compacto optimiza el espacio disponible, incorporando todos los componentes necesarios en una carcasa robusta. Los cables codificados por colores facilitan el mantenimiento y las futuras modificaciones del sistema.</p>
+            </div>
+
+            <div class="specs">
+                <h3>Especificaciones Técnicas</h3>
+                <ul>
+                    <li>Dimensiones: [Agregar dimensiones específicas]</li>
+                    <li>Material: Estructura metálica con acabado plateado</li>
+                    <li>Componente superior: Dome transparente</li>
+                    <li>Conectividad: Múltiples cables codificados por colores</li>
+                    <li>Peso: [Especificar peso]</li>
+                    <li>Voltaje de operación: [Especificar voltaje]</li>
+                    <li>Temperatura de funcionamiento: [Especificar rango]</li>
+                </ul>
+            </div>
+        </div>
+
+
+
+        <footer>
+            <p>Documentación del Prototipo - Versión 1.0</p>
+            <p>Última actualización: [Fecha]</p>
+        </footer>
+    </div>
+</body>
+</html>

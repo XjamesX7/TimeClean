@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TimeClean - Elegancia Corporativa</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Merriweather:wght@400;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Roboto', sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #667eea 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Header Styles */
+        header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            z-index: 1000;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .header-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            height: 50px;
+            width: auto;
+            transition: transform 0.3s ease;
+        }
+
+        .logo:hover {
+            transform: scale(1.05);
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        nav li {
+            position: relative;
+        }
+
+        nav a {
+            display: block;
+            padding: 0.75rem 1.25rem;
+            text-decoration: none;
+            color: #4a5568;
+            font-weight: 500;
+            font-size: 0.9rem;
+            border-radius: 12px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        nav a::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            transition: left 0.3s ease;
+            z-index: -1;
+        }
+
+        nav a:hover::before {
+            left: 0;
+        }
+
+        nav a:hover {
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        nav a.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Main Content Styles */
+        main {
+            margin-top: 80px;
+            min-height: calc(100vh - 80px);
+            position: relative;
+        }
+
+        /* Hero Section */
+        .hero {
+            height: calc(100vh - 80px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            position: relative;
+            background: linear-gradient(135deg, rgba(30, 60, 114, 0.8), rgba(42, 82, 152, 0.9), rgba(102, 126, 234, 0.8));
+            overflow: hidden;
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .hero.hidden {
+            opacity: 0;
+            transform: translateY(-50px);
+            pointer-events: none;
+            height: 0;
+            min-height: 0;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: float 20s linear infinite;
+            opacity: 0.3;
+        }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            100% { transform: translate(-50px, -50px) rotate(360deg); }
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 800px;
+            padding: 2rem;
+        }
+
+        .hero-content h1 {
+            font-size: clamp(3rem, 8vw, 6rem);
+            font-weight: 700;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #ffffff, #e2e8f0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            animation: slideInUp 1s ease-out;
+        }
+
+        .slogan {
+            font-size: clamp(1.2rem, 3vw, 1.8rem);
+            font-weight: 300;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 2rem;
+            animation: slideInUp 1s ease-out 0.3s both;
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Content Section */
+        .page-content {
+            position: relative;
+            width: 100%;
+            height: calc(100vh - 80px);
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            background: #f8fafc;
+        }
+
+        .page-content.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .content-frame {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: white;
+            border-radius: 0;
+            box-shadow: none;
+        }
+
+        /* Loading Animation */
+        .loading-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .loading-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #e2e8f0;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Back to Home Button */
+        .home-button {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            opacity: 0;
+            visibility: hidden;
+            transform: scale(0);
+            z-index: 1001;
+        }
+
+        .home-button.visible {
+            opacity: 1;
+            visibility: visible;
+            transform: scale(1);
+        }
+
+        .home-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 12px 35px rgba(102, 126, 234, 0.6);
+        }
+
+        /* Footer */
+        footer {
+            position: relative;
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            text-align: center;
+            padding: 2rem 0;
+            margin-top: auto;
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        footer.hidden {
+            opacity: 0;
+            transform: translateY(100%);
+            pointer-events: none;
+        }
+
+        .footer-container p {
+            margin: 0.5rem 0;
+            font-size: 0.9rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            nav ul {
+                gap: 0.25rem;
+            }
+            
+            nav a {
+                padding: 0.5rem 0.75rem;
+                font-size: 0.8rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header-container {
+                padding: 0.75rem 1rem;
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            nav ul {
+                justify-content: center;
+                gap: 0.5rem;
+            }
+
+            nav a {
+                padding: 0.5rem 0.75rem;
+                font-size: 0.8rem;
+            }
+
+            main {
+                margin-top: 120px;
+            }
+
+            .hero {
+                height: calc(100vh - 120px);
+            }
+
+            .page-content {
+                height: calc(100vh - 120px);
+            }
+
+            .hero-content {
+                padding: 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            nav ul {
+                flex-direction: column;
+                width: 100%;
+                gap: 0.5rem;
+            }
+
+            nav a {
+                text-align: center;
+                padding: 0.75rem;
+            }
+
+            main {
+                margin-top: 180px;
+            }
+
+            .hero {
+                height: calc(100vh - 180px);
+            }
+
+            .page-content {
+                height: calc(100vh - 180px);
+            }
+        }
+
+        /* Smooth transitions for state changes */
+        body.content-mode {
+            overflow: hidden;
+        }
+
+        body.content-mode .hero {
+            height: 0;
+            min-height: 0;
+            opacity: 0;
+            transform: translateY(-100%);
+        }
+
+        body.content-mode footer {
+            opacity: 0;
+            transform: translateY(100%);
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-container">
+            <div class="logo-container">
+                <div style="width: 50px; height: 50px; background: linear-gradient(135deg, #667eea, #764ba2); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 1.2rem;">TC</div>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="#" data-url="corporativo.html">Corporativo</a></li>
+                    <li><a href="#" data-url="database.html">DataBase</a></li>
+                    <li><a href="#" data-url="dashboard.html">Dashboard</a></li>
+                    <li><a href="#" data-url="mundo3d.html">Mundo 3D</a></li>
+                    <li><a href="#" data-url="ia.html">IA</a></li>
+                    <li><a href="#" data-url="sensor.html">Sensor</a></li>
+                    <li><a href="#" data-url="integrantes.html">Integrantes</a></li>
+                    <li><a href="#" data-url="cronograma.html">Cronograma</a></li>
+                    <li><a href="#" data-url="evidencias.html">Evidencias</a></li>
+                    <li><a href="#" data-url="prototipos.html">Prototipos</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section class="hero" id="hero-section">
+            <div class="hero-content">
+                <h1>TimeClean</h1>
+                <p class="slogan">Innovación y Eficiencia Redefinidas</p>
+            </div>
+        </section>
+
+        <section class="page-content" id="page-content">
+            <div class="loading-overlay" id="loading-overlay">
+                <div class="spinner"></div>
+            </div>
+            <iframe id="content-frame" class="content-frame" name="content" src="about:blank" title="Contenido Principal"></iframe>
+        </section>
+    </main>
+
+    <button class="home-button" id="home-button" title="Volver al inicio">
+        🏠
+    </button>
+
+    <footer id="footer-section">
+        <div class="footer-container">
+            <p>&copy; 2024 TimeClean. Todos los derechos reservados.</p>
+            <p>Diseño Corporativo Elegante</p>
+        </div>
+    </footer>
+
+    <script>
+        // State management for the application
+        class AppState {
+            constructor() {
+                this.isContentMode = false;
+                this.currentPage = null;
+                this.elements = {
+                    hero: document.getElementById('hero-section'),
+                    pageContent: document.getElementById('page-content'),
+                    footer: document.getElementById('footer-section'),
+                    homeButton: document.getElementById('home-button'),
+                    contentFrame: document.getElementById('content-frame'),
+                    loadingOverlay: document.getElementById('loading-overlay'),
+                    body: document.body
+                };
+                this.initializeEventListeners();
+            }
+
+            initializeEventListeners() {
+                // Navigation link handlers
+                const navLinks = document.querySelectorAll('nav a[data-url]');
+                navLinks.forEach(link => {
+                    link.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        this.loadContent(link.dataset.url, link);
+                    });
+                });
+
+                // Home button handler
+                this.elements.homeButton.addEventListener('click', () => {
+                    this.showHome();
+                });
+
+                // Iframe load handler
+                this.elements.contentFrame.addEventListener('load', () => {
+                    this.hideLoading();
+                });
+
+                // Handle browser back/forward buttons
+                window.addEventListener('popstate', (e) => {
+                    if (e.state && e.state.page) {
+                        this.loadContent(e.state.page, null, false);
+                    } else {
+                        this.showHome(false);
+                    }
+                });
+            }
+
+            showLoading() {
+                this.elements.loadingOverlay.classList.add('active');
+            }
+
+            hideLoading() {
+                setTimeout(() => {
+                    this.elements.loadingOverlay.classList.remove('active');
+                }, 500);
+            }
+
+            loadContent(url, clickedLink = null, pushState = true) {
+                // Show loading animation
+                this.showLoading();
+
+                // Update active navigation state
+                document.querySelectorAll('nav a').forEach(link => {
+                    link.classList.remove('active');
+                });
+                if (clickedLink) {
+                    clickedLink.classList.add('active');
+                }
+
+                // Set content mode
+                this.isContentMode = true;
+                this.currentPage = url;
+                this.elements.body.classList.add('content-mode');
+
+                // Hide hero section and footer with animation
+                setTimeout(() => {
+                    this.elements.hero.classList.add('hidden');
+                    this.elements.footer.classList.add('hidden');
+                }, 100);
+
+                // Show content section
+                setTimeout(() => {
+                    this.elements.pageContent.classList.add('visible');
+                    this.elements.homeButton.classList.add('visible');
+                }, 300);
+
+                // Load the iframe content
+                setTimeout(() => {
+                    this.elements.contentFrame.src = url;
+                }, 400);
+
+                // Update browser history
+                if (pushState) {
+                    history.pushState({ page: url }, '', `#${url.replace('.html', '')}`);
+                }
+            }
+
+            showHome(pushState = true) {
+                // Set home mode
+                this.isContentMode = false;
+                this.currentPage = null;
+                this.elements.body.classList.remove('content-mode');
+
+                // Clear active navigation
+                document.querySelectorAll('nav a').forEach(link => {
+                    link.classList.remove('active');
+                });
+
+                // Hide content section and home button
+                this.elements.pageContent.classList.remove('visible');
+                this.elements.homeButton.classList.remove('visible');
+
+                // Show hero section and footer
+                setTimeout(() => {
+                    this.elements.hero.classList.remove('hidden');
+                    this.elements.footer.classList.remove('hidden');
+                }, 100);
+
+                // Clear iframe
+                setTimeout(() => {
+                    this.elements.contentFrame.src = 'about:blank';
+                }, 300);
+
+                // Update browser history
+                if (pushState) {
+                    history.pushState(null, '', window.location.pathname);
+                }
+            }
+
+            // Method to handle deep linking on page load
+            handleInitialLoad() {
+                const hash = window.location.hash.slice(1);
+                if (hash) {
+                    const url = `${hash}.html`;
+                    const link = document.querySelector(`nav a[data-url="${url}"]`);
+                    if (link) {
+                        setTimeout(() => {
+                            this.loadContent(url, link, false);
+                        }, 500);
+                    }
+                }
+            }
+        }
+
+        // Initialize the application when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            const app = new AppState();
+            
+            // Handle initial load for deep linking
+            app.handleInitialLoad();
+
+            // Add some visual enhancements
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+
+            // Animate elements when they come into view
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.animationPlayState = 'running';
+                    }
+                });
+            }, observerOptions);
+
+            // Add smooth scrolling behavior
+            document.documentElement.style.scrollBehavior = 'smooth';
+
+            // Add keyboard navigation support
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && app.isContentMode) {
+                    app.showHome();
+                }
+            });
+        });
+
+        // Legacy function for backward compatibility
+        function loadURL(url) {
+            console.warn('loadURL is deprecated. Use the new navigation system.');
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chat IA - Asistente Virtual</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .chat-header {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(15px);
+      padding: 1.5rem 2rem;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    .header-content {
+      max-width: 800px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .ai-info {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .ai-avatar {
+      width: 50px;
+      height: 50px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 1.5rem;
+      font-weight: bold;
+      animation: pulse 3s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    .ai-details h1 {
+      font-size: 1.5rem;
+      color: #2d3748;
+      margin: 0;
+    }
+
+    .ai-status {
+      font-size: 0.9rem;
+      color: #48bb78;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      background: #48bb78;
+      border-radius: 50%;
+      animation: blink 2s infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    .chat-controls {
+      display: flex;
+      gap: 1rem;
+    }
+
+    .control-btn {
+      padding: 0.5rem 1rem;
+      border: none;
+      border-radius: 20px;
+      background: rgba(102, 126, 234, 0.1);
+      color: #667eea;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: all 0.3s ease;
+    }
+
+    .control-btn:hover {
+      background: rgba(102, 126, 234, 0.2);
+      transform: translateY(-2px);
+    }
+
+    .chat-container {
+      flex: 1;
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 2rem;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+    }
+
+    .chat-messages {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      max-height: 60vh;
+      overflow-y: auto;
+      padding-right: 0.5rem;
+    }
+
+    .message {
+      display: flex;
+      gap: 1rem;
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeInUp 0.5s ease forwards;
+    }
+
+    .message.user {
+      flex-direction: row-reverse;
+    }
+
+    .message-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: bold;
+      flex-shrink: 0;
+    }
+
+    .message-avatar.ai {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+    }
+
+    .message-avatar.user {
+      background: linear-gradient(135deg, #48bb78, #38a169);
+    }
+
+    .message-content {
+      max-width: 70%;
+      padding: 1rem 1.5rem;
+      border-radius: 20px;
+      position: relative;
+      word-wrap: break-word;
+    }
+
+    .message.ai .message-content {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      color: #2d3748;
+      border-bottom-left-radius: 5px;
+    }
+
+    .message.user .message-content {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      border-bottom-right-radius: 5px;
+    }
+
+    .message-time {
+      font-size: 0.8rem;
+      opacity: 0.7;
+      margin-top: 0.5rem;
+    }
+
+    .typing-indicator {
+      display: none;
+      flex-direction: row;
+      gap: 1rem;
+      opacity: 0.7;
+    }
+
+    .typing-dots {
+      display: flex;
+      gap: 4px;
+      padding: 1rem 1.5rem;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      border-bottom-left-radius: 5px;
+    }
+
+    .typing-dot {
+      width: 8px;
+      height: 8px;
+      background: #667eea;
+      border-radius: 50%;
+      animation: typing 1.4s ease-in-out infinite both;
+    }
+
+    .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+    .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+    .typing-dot:nth-child(3) { animation-delay: 0s; }
+
+    @keyframes typing {
+      0%, 80%, 100% {
+        transform: scale(0.8);
+        opacity: 0.5;
+      }
+      40% {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    .chat-input-container {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(15px);
+      border-radius: 25px;
+      padding: 1rem;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    .chat-input {
+      flex: 1;
+      border: none;
+      outline: none;
+      font-size: 1rem;
+      padding: 0.75rem;
+      background: transparent;
+      resize: none;
+      max-height: 120px;
+      min-height: 20px;
+      font-family: inherit;
+    }
+
+    .chat-input::placeholder {
+      color: #a0aec0;
+    }
+
+    .send-btn {
+      width: 50px;
+      height: 50px;
+      border: none;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s ease;
+      font-size: 1.2rem;
+    }
+
+    .send-btn:hover {
+      transform: scale(1.1);
+      box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+    }
+
+    .send-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .suggestions {
+      display: flex;
+      gap: 0.5rem;
+      margin: 1rem 0;
+      flex-wrap: wrap;
+    }
+
+    .suggestion-chip {
+      padding: 0.5rem 1rem;
+      background: rgba(255, 255, 255, 0.9);
+      border: none;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      color: #4a5568;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .suggestion-chip:hover {
+      background: rgba(102, 126, 234, 0.1);
+      color: #667eea;
+      transform: translateY(-2px);
+    }
+
+    @keyframes fadeInUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 768px) {
+      .chat-container {
+        padding: 1rem;
+      }
+      
+      .header-content {
+        flex-direction: column;
+        gap: 1rem;
+        text-align: center;
+      }
+      
+      .message-content {
+        max-width: 85%;
+      }
+      
+      .suggestions {
+        justify-content: center;
+      }
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: rgba(102, 126, 234, 0.3);
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(102, 126, 234, 0.5);
+    }
+  </style>
+</head>
+<body>
+  <div class="chat-header">
+    <div class="header-content">
+      <div class="ai-info">
+        <div class="ai-avatar">🤖</div>
+        <div class="ai-details">
+          <h1>Asistente IA</h1>
+          <div class="ai-status">
+            <div class="status-dot"></div>
+            <span>En línea y listo para ayudar</span>
+          </div>
+        </div>
+      </div>
+      <div class="chat-controls">
+        <button class="control-btn" onclick="clearChat()">🗑️ Limpiar</button>
+        <button class="control-btn" onclick="exportChat()">📥 Exportar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="chat-container">
+    <div class="chat-messages" id="chatMessages">
+      <div class="message ai">
+        <div class="message-avatar ai">🤖</div>
+        <div class="message-content">
+          <div>¡Hola! Soy tu asistente virtual. Puedo ayudarte con:</div>
+          <ul style="margin: 0.5rem 0; padding-left: 1.5rem;">
+            <li>Responder preguntas generales</li>
+            <li>Explicar conceptos</li>
+            <li>Ayudar con matemáticas</li>
+            <li>Programación básica</li>
+            <li>Consejos y recomendaciones</li>
+          </ul>
+          <div>¿En qué puedo ayudarte hoy?</div>
+          <div class="message-time" id="welcome-time"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="suggestions">
+      <button class="suggestion-chip" onclick="sendSuggestion('¿Qué es la inteligencia artificial?')">
+        🧠 ¿Qué es la IA?
+      </button>
+      <button class="suggestion-chip" onclick="sendSuggestion('Explícame cómo funciona el internet')">
+        🌐 ¿Cómo funciona internet?
+      </button>
+      <button class="suggestion-chip" onclick="sendSuggestion('¿Qué lenguaje de programación debería aprender?')">
+        💻 Programación
+      </button>
+      <button class="suggestion-chip" onclick="sendSuggestion('Dame consejos para estudiar mejor')">
+        📚 Consejos de estudio
+      </button>
+    </div>
+
+    <div class="typing-indicator" id="typingIndicator">
+      <div class="message-avatar ai">🤖</div>
+      <div class="typing-dots">
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+      </div>
+    </div>
+
+    <div class="chat-input-container">
+      <textarea 
+        class="chat-input" 
+        id="chatInput" 
+        placeholder="Escribe tu pregunta aquí..."
+        rows="1"
+        onkeydown="handleKeyPress(event)"
+      ></textarea>
+      <button class="send-btn" id="sendBtn" onclick="sendMessage()">
+        ➤
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // Configuración y variables globales
+    let chatHistory = [];
+    let isAITyping = false;
+
+    // Base de conocimientos para respuestas
+    const knowledgeBase = {
+      'inteligencia artificial': {
+        keywords: ['ia', 'inteligencia artificial', 'artificial intelligence', 'machine learning', 'ai'],
+        response: 'La Inteligencia Artificial (IA) es una rama de la informática que busca crear sistemas capaces de realizar tareas que normalmente requieren inteligencia humana, como reconocimiento de patrones, toma de decisiones, comprensión del lenguaje natural y resolución de problemas. Se divide en IA débil (específica para tareas concretas) e IA fuerte (inteligencia general como la humana).'
+      },
+      'internet': {
+        keywords: ['internet', 'web', 'red', 'conectividad', 'www'],
+        response: 'Internet es una red global de computadoras interconectadas que permite la comunicación y el intercambio de información. Funciona mediante protocolos como TCP/IP, donde los datos se dividen en paquetes que viajan por diferentes rutas hasta llegar a su destino. Los servidores almacenan sitios web y servicios, mientras que los navegadores nos permiten acceder a esta información desde cualquier lugar del mundo.'
+      },
+      'programación': {
+        keywords: ['programación', 'programar', 'código', 'lenguaje', 'desarrollo'],
+        response: 'Para comenzar en programación, te recomiendo empezar con Python por su sintaxis clara y versatilidad. También puedes considerar JavaScript para desarrollo web, o Java para aplicaciones empresariales. Lo importante es: 1) Dominar los conceptos básicos (variables, bucles, funciones), 2) Practicar constantemente con proyectos pequeños, 3) Leer código de otros, y 4) No tener miedo a cometer errores, ¡son parte del aprendizaje!'
+      },
+      'estudiar': {
+        keywords: ['estudiar', 'estudio', 'aprender', 'aprendizaje', 'consejos', 'técnicas'],
+        response: 'Aquí tienes algunos consejos efectivos para estudiar: 1) **Técnica Pomodoro**: 25 min de estudio + 5 min de descanso, 2) **Método Feynman**: Explica el tema como si enseñaras a un niño, 3) **Mapas mentales**: Visualiza las conexiones entre conceptos, 4) **Repetición espaciada**: Revisa el material en intervalos crecientes, 5) Encuentra tu horario óptimo y elimina distracciones. ¡La consistencia es clave!'
+      },
+      'matemáticas': {
+        keywords: ['matemáticas', 'matemática', 'math', 'cálculo', 'álgebra', 'números'],
+        response: 'Las matemáticas son el lenguaje universal de la ciencia. Para mejorar: 1) Practica problemas diariamente, 2) Entiende los conceptos, no solo memorices fórmulas, 3) Relaciona los temas con situaciones reales, 4) Usa herramientas visuales como gráficos, 5) No tengas miedo de pedir ayuda. Recuerda: cada error es una oportunidad de aprender algo nuevo.'
+      },
+      'saludo': {
+        keywords: ['hola', 'buenas', 'saludos', 'hey', 'hello', 'hi'],
+        response: '¡Hola! 👋 Me alegra verte por aquí. Soy tu asistente virtual y estoy aquí para ayudarte con cualquier pregunta que tengas. ¿Hay algo específico en lo que te gustaría que te ayude hoy?'
+      },
+      'tiempo': {
+        keywords: ['qué hora', 'hora', 'tiempo', 'fecha', 'día'],
+        response: `Según mi sistema, ahora son las ${new Date().toLocaleTimeString('es-ES')} del ${new Date().toLocaleDateString('es-ES', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}. ¿Necesitas ayuda con algo relacionado con el tiempo o fechas?`
+      }
+    };
+
+    // Respuestas genéricas para cuando no encuentra coincidencias
+    const genericResponses = [
+      'Esa es una pregunta interesante. Aunque no tengo información específica sobre ese tema, te sugiero buscar en fuentes confiables o consultar con un experto en el área.',
+      'Me parece un tema fascinante, pero no tengo suficiente información para darte una respuesta precisa. ¿Podrías reformular la pregunta o ser más específico?',
+      'No estoy seguro sobre ese tema en particular. ¿Te gustaría que te ayude con algo relacionado con programación, matemáticas, o consejos de estudio?',
+      'Es una pregunta compleja que requiere más contexto. ¿Podrías darme más detalles para poder ayudarte mejor?'
+    ];
+
+    // Inicialización
+    document.addEventListener('DOMContentLoaded', function() {
+      document.getElementById('welcome-time').textContent = getCurrentTime();
+      autoResizeTextarea();
+    });
+
+    // Función para obtener tiempo actual
+    function getCurrentTime() {
+      return new Date().toLocaleTimeString('es-ES', { 
+        hour: '2-digit', 
+        minute: '2-digit' 
+      });
+    }
+
+    // Auto-resize del textarea
+    function autoResizeTextarea() {
+      const textarea = document.getElementById('chatInput');
+      textarea.addEventListener('input', function() {
+        this.style.height = 'auto';
+        this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+      });
+    }
+
+    // Manejar teclas presionadas
+    function handleKeyPress(event) {
+      if (event.key === 'Enter' && !event.shiftKey) {
+        event.preventDefault();
+        sendMessage();
+      }
+    }
+
+    // Enviar sugerencia
+    function sendSuggestion(text) {
+      document.getElementById('chatInput').value = text;
+      sendMessage();
+    }
+
+    // Función principal para enviar mensaje
+    async function sendMessage() {
+      const input = document.getElementById('chatInput');
+      const message = input.value.trim();
+      
+      if (!message || isAITyping) return;
+      
+      // Añadir mensaje del usuario
+      addMessage('user', message);
+      input.value = '';
+      input.style.height = 'auto';
+      
+      // Mostrar indicador de escritura
+      showTypingIndicator();
+      
+      // Simular delay de respuesta
+      await new Promise(resolve => setTimeout(resolve, 1000 + Math.random() * 2000));
+      
+      // Generar y mostrar respuesta
+      const response = generateAIResponse(message);
+      hideTypingIndicator();
+      addMessage('ai', response);
+    }
+
+    // Añadir mensaje al chat
+    function addMessage(sender, content) {
+      const messagesContainer = document.getElementById('chatMessages');
+      const messageDiv = document.createElement('div');
+      messageDiv.className = `message ${sender}`;
+      
+      const avatar = document.createElement('div');
+      avatar.className = `message-avatar ${sender}`;
+      avatar.textContent = sender === 'ai' ? '🤖' : '👤';
+      
+      const contentDiv = document.createElement('div');
+      contentDiv.className = 'message-content';
+      contentDiv.innerHTML = formatMessage(content);
+      
+      const timeDiv = document.createElement('div');
+      timeDiv.className = 'message-time';
+      timeDiv.textContent = getCurrentTime();
+      contentDiv.appendChild(timeDiv);
+      
+      messageDiv.appendChild(avatar);
+      messageDiv.appendChild(contentDiv);
+      messagesContainer.appendChild(messageDiv);
+      
+      // Scroll hacia abajo
+      messagesContainer.scrollTop = messagesContainer.scrollHeight;
+      
+      // Añadir al historial
+      chatHistory.push({
+        sender: sender,
+        content: content,
+        timestamp: new Date()
+      });
+    }
+
+    // Formatear mensaje (convertir markdown básico)
+    function formatMessage(text) {
+      return text
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*(.*?)\*/g, '<em>$1</em>')
+        .replace(/`(.*?)`/g, '<code style="background: rgba(102,126,234,0.1); padding: 2px 4px; border-radius: 3px;">$1</code>')
+        .replace(/\n/g, '<br>');
+    }
+
+    // Generar respuesta de IA
+    function generateAIResponse(userMessage) {
+      const normalizedMessage = userMessage.toLowerCase();
+      
+      // Buscar en la base de conocimientos
+      for (const [topic, data] of Object.entries(knowledgeBase)) {
+        for (const keyword of data.keywords) {
+          if (normalizedMessage.includes(keyword)) {
+            return data.response;
+          }
+        }
+      }
+      
+      // Respuestas para preguntas específicas
+      if (normalizedMessage.includes('cómo estás') || normalizedMessage.includes('como estas')) {
+        return '¡Estoy funcionando perfectamente, gracias por preguntar! 😊 Estoy aquí para ayudarte con cualquier duda que tengas. ¿En qué puedo asistirte?';
+      }
+      
+      if (normalizedMessage.includes('tu nombre') || normalizedMessage.includes('quién eres')) {
+        return 'Soy tu Asistente Virtual IA 🤖. Fui diseñado para ayudarte con preguntas, explicaciones y consejos sobre diversos temas. ¡Estoy aquí para hacer tu día más productivo!';
+      }
+      
+      if (normalizedMessage.includes('gracias')) {
+        return '¡De nada! 😊 Me alegra poder ayudarte. Si tienes más preguntas, no dudes en preguntarme. ¡Estoy aquí para eso!';
+      }
+      
+      if (normalizedMessage.includes('adiós') || normalizedMessage.includes('adios') || normalizedMessage.includes('bye')) {
+        return '¡Hasta luego! 👋 Fue un placer ayudarte. Vuelve cuando necesites algo más. ¡Que tengas un excelente día!';
+      }
+      
+      // Detectar preguntas matemáticas simples
+      const mathMatch = normalizedMessage.match(/(\d+)\s*[\+\-\*\/]\s*(\d+)/);
+      if (mathMatch) {
+        try {
+          const result = eval(mathMatch[0]);
+          return `El resultado de ${mathMatch[0]} es **${result}**. ¿Necesitas ayuda con más cálculos?`;
+        } catch (e) {
+          return 'Parece que intentas hacer un cálculo, ¡pero algo salió mal! ¿Podrías escribir la operación más claramente?';
+        }
+      }
+      
+      // Respuesta genérica
+      const randomResponse = genericResponses[Math.floor(Math.random() * genericResponses.length)];
+      return randomResponse;
+    }
+
+    // Mostrar indicador de escritura
+    function showTypingIndicator() {
+      isAITyping = true;
+      document.getElementById('typingIndicator').style.display = 'flex';
+      document.getElementById('sendBtn').disabled = true;
+      
+      const messagesContainer = document.getElementById('chatMessages');
+      messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    }
+
+    // Ocultar indicador de escritura
+    function hideTypingIndicator() {
+      isAITyping = false;
+      document.getElementById('typingIndicator').style.display = 'none';
+      document.getElementById('sendBtn').disabled = false;
+    }
+
+    // Limpiar chat
+    function clearChat() {
+      if (confirm('¿Estás seguro de que quieres limpiar el chat?')) {
+        document.getElementById('chatMessages').innerHTML = '';
+        chatHistory = [];
+        
+        // Añadir mensaje de bienvenida nuevamente
+        setTimeout(() => {
+          addMessage('ai', '¡Chat limpiado! 🧹 Estoy listo para una nueva conversación. ¿En qué puedo ayudarte?');
+        }, 500);
+      }
+    }
+
+    // Exportar chat
+    function exportChat() {
+      if (chatHistory.length === 0) {
+        alert('No hay mensajes para exportar.');
+        return;
+      }
+      
+      let exportText = 'Chat con Asistente IA\n';
+      exportText += '='.repeat(50) + '\n';
+      exportText += `Fecha: ${new Date().toLocaleDateString('es-ES')}\n`;
+      exportText += '='.repeat(50) + '\n\n';
+      
+      chatHistory.forEach(msg => {
+        const sender = msg.sender === 'ai' ? '🤖 IA' : '👤 Usuario';
+        const time = msg.timestamp.toLocaleTimeString('es-ES');
+        exportText += `[${time}] ${sender}: ${msg.content}\n\n`;
+      });
+      
+      const blob = new Blob([exportText], { type: 'text/plain' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `chat-ia-${new Date().toISOString().split('T')[0]}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+  </script>
+</body>
+</html>

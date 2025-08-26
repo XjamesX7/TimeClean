@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mundo 3D</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #2c3e50;
+            color: white;
+            overflow: hidden;
+        }
+
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: bold;
+            color: #3498db;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            background: #3498db;
+            color: white;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .btn:hover {
+            background: #2980b9;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        #viewer {
+            width: 100vw;
+            height: 100vh;
+            display: block;
+            background: #34495e;
+        }
+
+        .info {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 15px;
+            border-radius: 5px;
+            font-size: 14px;
+            display: none;
+        }
+
+        .loading {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.9);
+            padding: 20px;
+            border-radius: 5px;
+            text-align: center;
+            display: none;
+        }
+
+        .spinner {
+            width: 30px;
+            height: 30px;
+            border: 3px solid #3498db;
+            border-top: 3px solid transparent;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .drop-zone {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.8);
+            padding: 40px;
+            border-radius: 10px;
+            text-align: center;
+            border: 2px dashed #3498db;
+        }
+
+        .drop-zone.dragover {
+            border-color: #2ecc71;
+            background: rgba(46, 204, 113, 0.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">Mundo 3D</div>
+        <div class="controls">
+            <label for="fileInput" class="btn">Cargar Modelo</label>
+            <input type="file" id="fileInput" class="file-input" accept=".obj,.gltf,.glb">
+            <button class="btn" onclick="resetScene()">Reiniciar</button>
+        </div>
+    </div>
+
+    <canvas id="viewer"></canvas>
+
+    <div class="drop-zone" id="dropZone">
+        <h3>Arrastra tu modelo 3D aquí</h3>
+        <p>Formatos: OBJ, GLTF, GLB</p>
+        <p>Controles: Clic = Rotar | Scroll = Zoom</p>
+    </div>
+
+    <div class="loading" id="loading">
+        <div class="spinner"></div>
+        <p>Cargando modelo...</p>
+    </div>
+
+    <div class="info" id="info">
+        <div id="modelInfo"></div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        let scene, camera, renderer, currentModel;
+        let mouseX = 0, mouseY = 0;
+        let isMouseDown = false;
+
+        function init() {
+            // Crear escena
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x34495e);
+
+            // Crear cámara
+            camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.set(0, 0, 5);
+
+            // Crear renderer
+            renderer = new THREE.WebGLRenderer({ 
+                canvas: document.getElementById('viewer'), 
+                antialias: true 
+            });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+
+            // Luces
+            const ambientLight = new THREE.AmbientLight(0x404040, 0.6);
+            scene.add(ambientLight);
+
+            const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+            directionalLight.position.set(5, 5, 5);
+            scene.add(directionalLight);
+
+            setupEvents();
+            animate();
+        }
+
+        function setupEvents() {
+            // Controles de ratón
+            const canvas = renderer.domElement;
+            canvas.addEventListener('mousedown', (e) => {
+                isMouseDown = true;
+                mouseX = e.clientX;
+                mouseY = e.clientY;
+            });
+
+            canvas.addEventListener('mousemove', (e) => {
+                if (!isMouseDown || !currentModel) return;
+                
+                const deltaX = e.clientX - mouseX;
+                const deltaY = e.clientY - mouseY;
+                
+                currentModel.rotation.y += deltaX * 0.01;
+                currentModel.rotation.x += deltaY * 0.01;
+                
+                mouseX = e.clientX;
+                mouseY = e.clientY;
+            });
+
+            canvas.addEventListener('mouseup', () => {
+                isMouseDown = false;
+            });
+
+            canvas.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                if (currentModel) {
+                    const scale = currentModel.scale.x + (e.deltaY > 0 ? -0.1 : 0.1);
+                    if (scale > 0.1 && scale < 10) {
+                        currentModel.scale.setScalar(scale);
+                    }
+                }
+            });
+
+            // Drag and drop
+            const dropZone = document.getElementById('dropZone');
+            
+            document.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                dropZone.classList.add('dragover');
+            });
+
+            document.addEventListener('dragleave', (e) => {
+                if (!document.elementFromPoint(e.clientX, e.clientY)) {
+                    dropZone.classList.remove('dragover');
+                }
+            });
+
+            document.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropZone.classList.remove('dragover');
+                
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    loadModel(files[0]);
+                }
+            });
+
+            // Input file
+            document.getElementById('fileInput').addEventListener('change', (e) => {
+                if (e.target.files.length > 0) {
+                    loadModel(e.target.files[0]);
+                }
+            });
+
+            // Resize
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        }
+
+        function loadModel(file) {
+            const fileName = file.name.toLowerCase();
+            const extension = fileName.split('.').pop();
+            
+            console.log('Cargando:', fileName);
+            
+            showLoading(true);
+            hideDropZone();
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    if (extension === 'obj') {
+                        loadOBJ(e.target.result, fileName);
+                    } else {
+                        // Para otros formatos, crear un modelo básico
+                        createBasicModel(fileName);
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                    createBasicModel(fileName + ' (Error - Modelo básico)');
+                }
+            };
+            
+            reader.readAsText(file);
+        }
+
+        function loadOBJ(text, fileName) {
+            const vertices = [];
+            const faces = [];
+            
+            const lines = text.split('\n');
+            
+            for (let line of lines) {
+                const parts = line.trim().split(/\s+/);
+                
+                if (parts[0] === 'v') {
+                    vertices.push(
+                        parseFloat(parts[1]) || 0,
+                        parseFloat(parts[2]) || 0,
+                        parseFloat(parts[3]) || 0
+                    );
+                } else if (parts[0] === 'f') {
+                    // Triangular simple
+                    if (parts.length >= 4) {
+                        const v1 = parseInt(parts[1].split('/')[0]) - 1;
+                        const v2 = parseInt(parts[2].split('/')[0]) - 1;
+                        const v3 = parseInt(parts[3].split('/')[0]) - 1;
+                        
+                        if (v1 >= 0 && v2 >= 0 && v3 >= 0) {
+                            faces.push(v1, v2, v3);
+                        }
+                    }
+                }
+            }
+            
+            if (vertices.length === 0) {
+                createBasicModel(fileName + ' (Archivo vacío)');
+                return;
+            }
+            
+            const geometry = new THREE.BufferGeometry();
+            geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+            
+            if (faces.length > 0) {
+                geometry.setIndex(faces);
+            }
+            
+            geometry.computeVertexNormals();
+            
+            const material = new THREE.MeshLambertMaterial({ 
+                color: 0x3498db,
+                side: THREE.DoubleSide 
+            });
+            
+            const mesh = new THREE.Mesh(geometry, material);
+            addModelToScene(mesh, fileName);
+        }
+
+        function createBasicModel(fileName) {
+            const geometry = new THREE.BoxGeometry(1, 1, 1);
+            const material = new THREE.MeshLambertMaterial({ color: 0xe74c3c });
+            const mesh = new THREE.Mesh(geometry, material);
+            addModelToScene(mesh, fileName);
+        }
+
+        function addModelToScene(model, fileName) {
+            // Remover modelo anterior
+            if (currentModel) {
+                scene.remove(currentModel);
+            }
+            
+            currentModel = model;
+            
+            // Centrar modelo
+            const box = new THREE.Box3().setFromObject(model);
+            const center = box.getCenter(new THREE.Vector3());
+            const size = box.getSize(new THREE.Vector3());
+            
+            model.position.sub(center);
+            
+            // Escalar para que quepa en pantalla
+            const maxDim = Math.max(size.x, size.y, size.z);
+            if (maxDim > 0) {
+                const scale = 2 / maxDim;
+                model.scale.setScalar(scale);
+            }
+            
+            scene.add(model);
+            
+            // Mostrar info
+            showModelInfo(fileName);
+            showLoading(false);
+        }
+
+        function showModelInfo(fileName) {
+            document.getElementById('modelInfo').innerHTML = `
+                <strong>Modelo:</strong> ${fileName}<br>
+                <strong>Controles:</strong> Clic y arrastra para rotar, Scroll para zoom
+            `;
+            document.getElementById('info').style.display = 'block';
+        }
+
+        function resetScene() {
+            if (currentModel) {
+                scene.remove(currentModel);
+                currentModel = null;
+            }
+            
+            camera.position.set(0, 0, 5);
+            document.getElementById('info').style.display = 'none';
+            document.getElementById('fileInput').value = '';
+            showDropZone();
+        }
+
+        function showLoading(show) {
+            document.getElementById('loading').style.display = show ? 'block' : 'none';
+        }
+
+        function showDropZone() {
+            document.getElementById('dropZone').style.display = 'block';
+        }
+
+        function hideDropZone() {
+            document.getElementById('dropZone').style.display = 'none';
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            // Rotación automática suave
+            if (currentModel) {
+                currentModel.rotation.y += 0.005;
+            }
+            
+            renderer.render(scene, camera);
+        }
+
+        // Inicializar
+        init();
+    </script>
+</body>
+</html>

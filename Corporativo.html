@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Corporativo Ejemplar</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      line-height: 1.6;
+      color: #333;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    header {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+      position: fixed;
+      width: 100%;
+      top: 0;
+      z-index: 1000;
+      will-change: transform;
+    }
+
+    .header-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 0;
+    }
+
+    .logo-section h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #4a5568;
+      margin: 0;
+    }
+
+    .logo-section p {
+      font-size: 0.9rem;
+      color: #718096;
+      margin: 0;
+    }
+
+    nav {
+      display: flex;
+      gap: 2rem;
+    }
+
+    nav a {
+      text-decoration: none;
+      color: #4a5568;
+      font-weight: 500;
+      transition: color 0.2s ease, background-color 0.2s ease;
+      position: relative;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+    }
+
+    nav a:hover {
+      color: #667eea;
+      background: rgba(102, 126, 234, 0.1);
+    }
+
+    nav a.active {
+      color: #667eea;
+      background: rgba(102, 126, 234, 0.15);
+    }
+
+    main {
+      margin-top: 100px;
+      padding: 2rem 0;
+    }
+
+    .section {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      margin: 2rem 0;
+      padding: 3rem;
+      border-radius: 20px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeInUp 0.6s ease forwards;
+      will-change: transform, opacity;
+    }
+
+    .section.animate {
+      animation: fadeInUp 0.6s ease forwards;
+    }
+
+    .section:nth-child(1) { animation-delay: 0.1s; }
+    .section:nth-child(2) { animation-delay: 0.2s; }
+    .section:nth-child(3) { animation-delay: 0.3s; }
+    .section:nth-child(4) { animation-delay: 0.4s; }
+
+    @keyframes fadeInUp {
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    h2 {
+      font-size: 2.5rem;
+      color: #2d3748;
+      margin-bottom: 1.5rem;
+      text-align: center;
+      position: relative;
+    }
+
+    h2:after {
+      content: '';
+      position: absolute;
+      bottom: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 80px;
+      height: 4px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      border-radius: 2px;
+    }
+
+    p {
+      font-size: 1.1rem;
+      color: #4a5568;
+      text-align: justify;
+      margin-bottom: 1.5rem;
+      line-height: 1.8;
+    }
+
+    .welcome-section {
+      text-align: center;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+    }
+
+    .welcome-section h2:after {
+      background: rgba(255, 255, 255, 0.8);
+    }
+
+    .welcome-section p {
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 1.2rem;
+    }
+
+    .logo-display {
+      text-align: center;
+      margin: 2rem 0;
+    }
+
+    .logo-placeholder {
+      width: 200px;
+      height: 200px;
+      margin: 0 auto;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 3rem;
+      font-weight: bold;
+      box-shadow: 0 8px 32px rgba(102, 126, 234, 0.3);
+      transition: transform 0.3s ease;
+    }
+
+    .logo-placeholder:hover {
+      transform: scale(1.02);
+    }
+
+    .mission-vision {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+      align-items: start;
+    }
+
+    @media (max-width: 768px) {
+      .header-content {
+        flex-direction: column;
+        gap: 1rem;
+      }
+
+      nav {
+        flex-wrap: wrap;
+        gap: 1rem;
+      }
+
+      .mission-vision {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+      }
+
+      .section {
+        padding: 2rem;
+      }
+
+      h2 {
+        font-size: 2rem;
+      }
+
+      main {
+        margin-top: 140px;
+      }
+    }
+
+    footer {
+      background: rgba(0, 0, 0, 0.8);
+      color: white;
+      text-align: center;
+      padding: 2rem 0;
+      margin-top: 3rem;
+    }
+
+    .scroll-indicator {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 0%;
+      height: 4px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      z-index: 1001;
+      will-change: width;
+    }
+
+    /* Smooth scroll behavior */
+    html {
+      scroll-behavior: smooth;
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #f1f1f1;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: linear-gradient(135deg, #5a67d8, #6b46c1);
+    }
+
+    /* Optimizaciones de performance */
+    .section,
+    .logo-placeholder,
+    nav a {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+  </style>
+</head>
+<body>
+  <div class="scroll-indicator" id="scrollIndicator"></div>
+  
+  <header>
+    <div class="container">
+      <div class="header-content">
+        <div class="logo-section">
+          <h1>Corporativo Ejemplar</h1>
+          <p>Soluciones integrales para tu negocio</p>
+        </div>
+        <nav>
+          <a href="#bienvenido" class="nav-link active">Inicio</a>
+          <a href="#logo" class="nav-link">Logo</a>
+          <a href="#mision" class="nav-link">Misión</a>
+          <a href="#vision" class="nav-link">Visión</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="bienvenido" class="section welcome-section">
+      <h2>Bienvenido a Corporativo Ejemplar</h2>
+      <p>Somos una empresa dedicada a ofrecer soluciones corporativas enfocadas en la eficiencia y transformación digital. Nuestra misión es crear un impacto positivo en la educación y el desarrollo de las personas, construyendo puentes hacia un futuro más próspero y conectado.</p>
+    </section>
+
+    <section id="logo" class="section">
+      <h2>Nuestro Logo</h2>
+      <center><img src="logo.png" alt="Logo de la empresa" class="logo-display"> </center> 
+      <p>El logo representa nuestra identidad corporativa: profesionalismo, innovación y compromiso. Está diseñado con colores sobrios que reflejan confianza y seriedad. Cada elemento de nuestro diseño corporativo ha sido cuidadosamente seleccionado para transmitir los valores que nos definen como organización líder en el sector.</p>
+    </section>
+
+    <div class="mission-vision">
+      <section id="mision" class="section">
+        <h2>Nuestra Misión</h2>
+        <p>Fomentar el aprendizaje y responsabilidad en el mundo, asegurando el monitoreo del aprendizaje de los niños, jóvenes y adultos. Trabajamos incansablemente para crear herramientas y plataformas que permitan un seguimiento efectivo del progreso educativo, garantizando que cada persona pueda alcanzar su máximo potencial académico y profesional.</p>
+      </section>
+
+      <section id="vision" class="section">
+        <h2>Nuestra Visión</h2>
+        <p>Ser una plataforma digital líder que inspire, conecte y potencie el aprendizaje de estudiantes, docentes y familias en todo el mundo. Nuestra visión es construir un espacio educativo inclusivo, dinámico y accesible, donde el conocimiento fluya sin barreras y cada persona pueda descubrir, desarrollar y compartir su máximo potencial mientras es monitoreado por ellos mismos.</p>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>&copy; 2025 Corporativo Ejemplar. Todos los derechos reservados.</p>
+    </div>
+  </footer>
+
+  <script>
+    // Variables para optimización
+    let ticking = false;
+    let lastScrollY = 0;
+
+    // Smooth scrolling for navigation links
+    document.querySelectorAll('.nav-link').forEach(link => {
+      link.addEventListener('click', function(e) {
+        e.preventDefault();
+        
+        // Remove active class from all links
+        document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+        // Add active class to clicked link
+        this.classList.add('active');
+        
+        // Scroll to target section
+        const targetId = this.getAttribute('href');
+        const targetSection = document.querySelector(targetId);
+        if (targetSection) {
+          targetSection.scrollIntoView({ behavior: 'smooth' });
+        }
+      });
+    });
+
+    // Optimized scroll handler using requestAnimationFrame
+    function updateScrollIndicator() {
+      const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+      const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      const scrolled = (winScroll / height) * 100;
+      document.getElementById('scrollIndicator').style.width = scrolled + '%';
+    }
+
+    function updateActiveNavigation() {
+      const sections = document.querySelectorAll('.section');
+      const navLinks = document.querySelectorAll('.nav-link');
+      
+      let current = '';
+      sections.forEach(section => {
+        const sectionTop = section.offsetTop - 120;
+        if (window.scrollY >= sectionTop) {
+          current = section.getAttribute('id');
+        }
+      });
+
+      navLinks.forEach(link => {
+        link.classList.remove('active');
+        if (link.getAttribute('href') === `#${current}`) {
+          link.classList.add('active');
+        }
+      });
+    }
+
+    function onScroll() {
+      lastScrollY = window.scrollY;
+      
+      if (!ticking) {
+        requestAnimationFrame(() => {
+          updateScrollIndicator();
+          updateActiveNavigation();
+          ticking = false;
+        });
+        ticking = true;
+      }
+    }
+
+    // Throttled scroll event
+    window.addEventListener('scroll', onScroll, { passive: true });
+
+    // Intersection Observer for better performance on animations
+    const observerOptions = {
+      threshold: 0.1,
+      rootMargin: '0px 0px -50px 0px'
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('animate');
+        }
+      });
+    }, observerOptions);
+
+    // Observe all sections for animation
+    document.querySelectorAll('.section').forEach(section => {
+      observer.observe(section);
+    });
+
+    // Optimized hover effects using CSS transforms
+    document.querySelectorAll('.section').forEach(section => {
+      section.addEventListener('mouseenter', function() {
+        this.style.transform = 'translateY(-2px)';
+      });
+      
+      section.addEventListener('mouseleave', function() {
+        this.style.transform = 'translateY(0)';
+      });
+    });
+
+    // Preload critical resources
+    window.addEventListener('load', function() {
+      // Remove initial loading styles if any
+      document.body.style.visibility = 'visible';
+    });
+  </script>
+</body>
+</html>

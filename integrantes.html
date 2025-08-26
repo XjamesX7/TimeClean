@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Integrantes - TimeClean</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Montserrat:wght@300;400;600&display=swap">
+    <style>
+        :root {
+            --gold: #D4AF37;
+            --soft-gold: #F4E7BE;
+            --black: #000000;
+            --off-white: #F8F8F8;
+            --dark-gray: #1A1A1A;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--off-white);
+            color: var(--dark-gray);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 50px 20px;
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 3em;
+            color: var(--gold);
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 40px;
+        }
+
+        .team-member {
+            background-color: white;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            overflow: hidden;
+            transition: transform 0.3s ease;
+        }
+
+        .team-member:hover {
+            transform: translateY(-10px);
+        }
+
+        .member-image {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+        }
+
+        .member-info {
+            padding: 20px;
+        }
+
+        .member-name {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5em;
+            color: var(--black);
+            margin-bottom: 10px;
+        }
+
+        .member-description {
+            font-size: 0.9em;
+            line-height: 1.6;
+            color: var(--dark-gray);
+        }
+
+        @media (max-width: 768px) {
+            .team-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Nuestro Equipo</h1>
+        <div class="team-grid">
+            <div class="team-member">
+     <img src="https://drive.google.com/thumbnail?id=1PyHQXJx2a4DhkI7hD0jxQae9tSjHJirn" alt="Julian Gil Hoyos"  width="600" class="member-image">
+                <div class="member-info">
+                    <h2 class="member-name">Julian Gil Hoyos</h2>
+                    <p class="member-description">Julian es nuestro lider y apoyo en momentos criticos, es muy bueno progamando en base a las Inteligencias artificiales(IA).</p>
+                </div>
+            </div>
+            <div class="team-member">
+                <img src="https://drive.google.com/thumbnail?id=1526uManEhGPaESqLbvrQ6liXzupQfD2q" alt="James Giraldo Melendez" class="member-image">
+                <div class="member-info">
+                    <h2 class="member-name">James Giraldo Melendez</h2>
+                    <p class="member-description">James es el motor creativo detrás de nuestras soluciones más innovadoras. Su experiencia en diseño de interfaces y su enfoque en la experiencia del usuario elevan cada proyecto que emprendemos.</p>
+                </div>
+            </div>
+            <div class="team-member">
+                <img src="https://drive.google.com/thumbnail?id=1csqsF18z2HGtG_NOOlROrzPFmwHfeL43" alt="Tomas Gonzales Jimenez" class="member-image">
+                <div class="member-info">
+                    <h2 class="member-name">Tomas Gonzales Jimenez</h2>
+                    <p class="member-description">Tomas es el estratega que guía nuestra visión a largo plazo. Su amplio conocimiento en gestión de proyectos y su habilidad para anticipar tendencias del mercado son invaluables para TimeClean.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

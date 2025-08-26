@@ -1,0 +1,311 @@
+/* styles.css */
+:root {
+    --primary-color: #0A2342; /* Azul Marino Profundo */
+    --secondary-color: #2CA58D; /* Verde Azulado Moderno */
+    --accent-color: #F4A261; /* Naranja Arenoso Cálido */
+    --light-background: #F8F9FA; /* Gris Claro Suave */
+    --dark-text: #212529; /* Texto Oscuro Principal */
+    --light-text: #F8F9FA; /* Texto Claro para fondos oscuros */
+    --border-color: #DEE2E6; /* Gris Claro para Bordes */
+    --shadow-color: rgba(0, 0, 0, 0.1);
+
+    --font-primary: 'Roboto', sans-serif;
+    --font-secondary: 'Merriweather', serif;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    scroll-behavior: smooth;
+    font-size: 16px; /* Base font size */
+}
+
+body {
+    font-family: var(--font-primary);
+    background-color: var(--light-background);
+    color: var(--dark-text);
+    line-height: 1.6;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    overflow-x: hidden; /* Prevenir scroll horizontal */
+}
+
+/* Header y Navegación */
+header {
+    background-color: var(--primary-color);
+    color: var(--light-text);
+    padding: 1rem 0;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 1000;
+    box-shadow: 0 2px 10px var(--shadow-color);
+    transition: background-color 0.3s ease-in-out;
+}
+
+.header-container {
+    max-width: 1300px;
+    margin: 0 auto;
+    padding: 0 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    max-height: 60px; /* Ajustar según el tamaño del logo */
+    transition: transform 0.3s ease;
+}
+
+.logo:hover {
+    transform: scale(1.05);
+}
+
+nav ul {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap; /* Para mejor responsividad */
+    align-items: center;
+}
+
+nav ul li {
+    margin-left: 20px; /* Espacio entre botones */
+}
+
+nav ul li a {
+    color: var(--light-text);
+    text-decoration: none;
+    font-weight: 400;
+    padding: 0.75rem 1rem;
+    border-radius: 4px;
+    transition: background-color 0.3s ease, color 0.3s ease;
+    position: relative;
+    font-size: 0.9rem;
+    letter-spacing: 0.5px;
+}
+
+nav ul li a::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 2px;
+    background-color: var(--secondary-color);
+    transition: width 0.3s ease-in-out;
+}
+
+nav ul li a:hover,
+nav ul li a:focus {
+    background-color: var(--secondary-color);
+    color: var(--primary-color);
+    outline: none;
+}
+
+nav ul li a:hover::after,
+nav ul li a:focus::after {
+    width: 100%;
+}
+
+/* Contenido Principal */
+main {
+    flex-grow: 1;
+    padding-top: 100px; /* Altura aproximada del header */
+    width: 100%;
+}
+
+.hero {
+    background: linear-gradient(rgba(10, 35, 66, 0.85), rgba(10, 35, 66, 0.85)), url('corporate-background.jpg') no-repeat center center/cover; /* Considera añadir una imagen de fondo */
+    color: var(--light-text);
+    text-align: center;
+    padding: 5rem 20px;
+    position: relative;
+    min-height: 40vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.hero-content {
+    max-width: 800px;
+    animation: fadeInDown 1s ease-out;
+}
+
+.hero h1 {
+    font-family: var(--font-secondary);
+    font-size: clamp(2.5rem, 5vw, 4rem); /* Responsive font size */
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    color: #FFFFFF; /* Blanco puro para contraste */
+}
+
+.hero .slogan {
+    font-family: var(--font-primary);
+    font-size: clamp(1rem, 2.5vw, 1.5rem);
+    font-weight: 300;
+    margin-bottom: 0;
+    opacity: 0.9;
+}
+
+.page-content {
+    max-width: 1300px;
+    margin: 2rem auto;
+    padding: 20px;
+    background-color: #FFFFFF;
+    border-radius: 8px;
+    box-shadow: 0 4px 15px var(--shadow-color);
+    animation: fadeInUp 1s ease-out;
+}
+
+iframe#content-frame {
+    width: 100%;
+    min-height: 60vh; /* Altura mínima para el contenido */
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+}
+
+/* Footer */
+footer {
+    background-color: var(--dark-text);
+    color: var(--light-background);
+    text-align: center;
+    padding: 2rem 20px;
+    margin-top: auto; /* Empuja el footer al fondo */
+}
+
+.footer-container {
+    max-width: 1300px;
+    margin: 0 auto;
+}
+
+.footer-container p {
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+}
+
+/* Animaciones */
+@keyframes fadeInDown {
+    from {
+        opacity: 0;
+        transform: translateY(-30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Estilos responsivos */
+@media (max-width: 992px) {
+    .header-container {
+        flex-direction: column;
+        padding: 1rem;
+    }
+
+    .logo {
+        margin-bottom: 1rem;
+    }
+
+    nav ul {
+        justify-content: center;
+        width: 100%;
+    }
+
+    nav ul li {
+        margin: 0.5rem 5px; /* Menor margen en móvil */
+    }
+
+    nav ul li a {
+        padding: 0.6rem 0.8rem;
+        font-size: 0.85rem;
+    }
+
+    main {
+        padding-top: 180px; /* Ajustar si el header crece mucho */
+    }
+
+    .hero {
+        padding: 3rem 20px;
+        min-height: 30vh;
+    }
+}
+
+@media (max-width: 576px) {
+    nav ul li a {
+        font-size: 0.8rem; /* Botones aún más pequeños */
+        padding: 0.5rem 0.6rem;
+    }
+
+    main {
+        padding-top: 160px; /* Ajustar si el header crece mucho */
+    }
+
+    .hero h1 {
+        font-size: 2rem;
+    }
+
+    .hero .slogan {
+        font-size: 1rem;
+    }
+
+    .page-content {
+        margin: 1rem auto;
+        padding: 15px;
+    }
+}
+
+/* Mejoras estéticas adicionales */
+/* Sombra sutil en botones de navegación al hacer hover */
+nav ul li a:hover {
+    box-shadow: 0 2px 5px rgba(44, 165, 141, 0.3);
+}
+
+/* Transición suave para el iframe al cargar contenido */
+iframe#content-frame {
+    transition: opacity 0.5s ease-in-out;
+}
+
+/* Efecto de "elevación" para la sección de contenido */
+.page-content:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px var(--shadow-color);
+    transition: transform 0.3s ease-out, box-shadow 0.3s ease-out;
+}
+
+/* Estilo para scrollbar (Opcional, soporte limitado entre navegadores) */
+::-webkit-scrollbar {
+    width: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--light-background);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--secondary-color);
+    border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #1f7f6f; /* Un tono más oscuro de secondary-color */
+}
